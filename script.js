@@ -1,34 +1,60 @@
-const input = document.getElementById("inputBox")
-const buttons = document.querySelectorAll("button")
+const input = document.getElementById("inputBox");
+const buttons = document.querySelectorAll("button");
 
+let current = "";
 
-let string = "";
-const arr = Array.from(buttons);
-arr.forEach(button => {
-  button.addEventListener("click", (e) => {
-    if(e.target.innerHTML == "="){
-      string = eval(string);
-      input.value = string;
+// Update display
+function updateDisplay(value) {
+  input.value = value || "0";
+}
+
+// Clear all
+function clearAll() {
+  current = "";
+  updateDisplay(current);
+}
+
+// Delete last character
+function deleteLast() {
+  current = current.slice(0, -1);
+  updateDisplay(current);
+}
+
+// Calculate safely
+function calculate() {
+  try {
+    // only allow numbers and operators
+    if (/^[0-9+\-*/%.]+$/.test(current)) {
+      current = Function(`return ${current}`)().toString();
+      updateDisplay(current);
+    } else {
+      updateDisplay("Error");
     }
-else if(e.target.innerHTML == "AC"){
-  string = "";
-  input.value = string
-
+  } catch {
+    updateDisplay("Error");
+  }
 }
 
-else if(e.target.innerHTML == "DEL") {
-  string = string.substring(0, string.length-1)
-  input.value = string
-} 
+buttons.forEach(button => {
+  button.addEventListener("click", e => {
+    const value = e.target.innerText;
 
-else{
-
-    string += e.target.innerHTML
-    input.value = string;
-}
-  })
+    switch (value) {
+      case "AC":
+        clearAll();
+        break;
+      case "DEL":
+        deleteLast();
+        break;
+      case "=":
+        calculate();
+        break;
+      default:
+        current += value;
+        updateDisplay(current);
+    }
+  });
 });
-
 
 
 // extra mindless things - I want to practice the DOM here.
